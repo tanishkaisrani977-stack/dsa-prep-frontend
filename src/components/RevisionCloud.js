@@ -1,5 +1,6 @@
 import React from 'react';
 import { Text, View } from 'react-native';
+import PropTypes from 'prop-types';
 
 export function RevisionCloud({ revisionSheets, styles }) {
   return (
@@ -15,3 +16,8 @@ export function RevisionCloud({ revisionSheets, styles }) {
     </View>
   );
 }
+
+RevisionCloud.propTypes = {
+  revisionSheets: PropTypes.arrayOf(PropTypes.string).isRequired,
+  styles: PropTypes.object.isRequired,
+};

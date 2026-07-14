@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "DSA Preparation Tracker",
-    "slug": "dsa-prep-frontend",
+    "name": "Warrior AI",
+    "slug": "warrior-ai",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "light",

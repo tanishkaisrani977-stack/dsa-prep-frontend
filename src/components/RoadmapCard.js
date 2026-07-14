@@ -1,24 +1,25 @@
 import React from 'react';
 import { Text, TouchableOpacity, View } from 'react-native';
-import { COLORS } from '../theme';
+import PropTypes from 'prop-types';
 
-function Difficulty({ value, styles }) {
-  const color = value === 'Easy' ? COLORS.green : value === 'Medium' ? COLORS.yellow : COLORS.red;
+import { Difficulty } from './common/Difficulty';
 
-  return (
-    <View style={[styles.difficulty, { backgroundColor: `${color}22` }]}>
-      <Text style={[styles.difficultyText, { color }]}>{value}</Text>
-    </View>
-  );
-}
-
-function QuestionRow({ question, styles }) {
+function QuestionRow({ question, styles, onToggleComplete }) {
   return (
     <View style={styles.questionRow}>
-      <Text style={[styles.check, question.done && styles.checkDone]}>{question.done ? '✓' : ''}</Text>
+      <TouchableOpacity
+        onPress={() => onToggleComplete(question.id)}
+        accessibilityRole="checkbox"
+        accessibilityLabel={`Mark ${question.name} as ${question.done ? 'incomplete' : 'complete'}`}
+        accessibilityState={{ checked: question.done }}
+      >
+        <Text style={[styles.check, question.done && styles.checkDone]}>{question.done ? '✓' : ''}</Text>
+      </TouchableOpacity>
       <View style={styles.questionMain}>
         <Text style={styles.questionName}>{question.name}</Text>
-        <Text style={styles.questionMeta}>{question.platform} • {question.topic}</Text>
+        <Text style={styles.questionMeta}>
+          {question.platform} • {question.topic}
+        </Text>
       </View>
       <Difficulty value={question.difficulty} styles={styles} />
       <Text style={styles.companyText}>{question.company}</Text>
@@ -26,12 +27,33 @@ function QuestionRow({ question, styles }) {
   );
 }
 
-export function RoadmapCard({ section, isOpen, onToggle, styles }) {
-  const percent = Math.round((section.solved / section.total) * 100);
+QuestionRow.propTypes = {
+  question: PropTypes.shape({
+    id: PropTypes.string.isRequired,
+    name: PropTypes.string.isRequired,
+    platform: PropTypes.string,
+    topic: PropTypes.string,
+    difficulty: PropTypes.string,
+    company: PropTypes.string,
+    done: PropTypes.bool,
+  }).isRequired,
+  styles: PropTypes.object.isRequired,
+  onToggleComplete: PropTypes.func.isRequired,
+};
+
+export function RoadmapCard({ section, isOpen, onToggle, styles, onToggleComplete }) {
+  const percent = section.total ? Math.round((section.solved / section.total) * 100) : 0;
 
   return (
     <View style={[styles.topicCard, section.locked && styles.lockedCard]}>
-      <TouchableOpacity style={styles.topicTop} onPress={onToggle} activeOpacity={0.8}>
+      <TouchableOpacity
+        style={styles.topicTop}
+        onPress={onToggle}
+        activeOpacity={0.8}
+        accessibilityRole="button"
+        accessibilityLabel={`${isOpen ? 'Collapse' : 'Expand'} ${section.title}`}
+        accessibilityState={{ expanded: isOpen }}
+      >
         <View style={styles.topicIcon}>
           <Text style={styles.topicIconText}>{section.icon}</Text>
         </View>
@@ -59,10 +81,36 @@ export function RoadmapCard({ section, isOpen, onToggle, styles }) {
             <Text style={styles.thCompany}>COMPANIES</Text>
           </View>
           {section.questions.map((question) => (
-            <QuestionRow key={question.name} question={question} styles={styles} />
+            <QuestionRow
+              key={question.id}
+              question={question}
+              styles={styles}
+              onToggleComplete={onToggleComplete}
+            />
           ))}
         </View>
       )}
     </View>
   );
 }
+
+RoadmapCard.propTypes = {
+  section: PropTypes.shape({
+    icon: PropTypes.string,
+    title: PropTypes.string.isRequired,
+    subtitle: PropTypes.string,
+    locked: PropTypes.bool,
+    solved: PropTypes.number,
+    total: PropTypes.number,
+    questions: PropTypes.arrayOf(
+      PropTypes.shape({
+        id: PropTypes.string.isRequired,
+        name: PropTypes.string.isRequired,
+      })
+    ),
+  }).isRequired,
+  isOpen: PropTypes.bool.isRequired,
+  onToggle: PropTypes.func.isRequired,
+  styles: PropTypes.object.isRequired,
+  onToggleComplete: PropTypes.func.isRequired,
+};
